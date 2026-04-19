@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Devicon for coding language icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/devicon.min.css">
+    <!-- Monaco Editor Loader -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/0.44.0/min/vs/loader.min.js"></script>
+    <title>IDE UI Prototype</title>
+    <style>
+        body {
+            background-color: #0f0f0f;
+            color: #e0e0e0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        .main-container {
+            width: 92vw;
+            height: 68vh;
+            background-color: #161616;
+            border: 1px solid #262626;
+            border-radius: 12px;
+            display: flex;
+            overflow: hidden;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+        }
+
+        /* Left Side: Editor Area */
+        .editor-pane {
+            flex: 1;
+            border-right: 1px solid #262626;
+            display: flex;
+            flex-direction: column;
+            background-color: #000000;
+        }
+
+        .tab-bar {
+            height: 44px;
+            background-color: #161616;
+            display: flex;
+            align-items: center;
+            padding: 0 8px;
+            gap: 4px;
+            border-bottom: 1px solid #262626;
+            overflow-x: auto;
+        }
+        
+        .tab-bar::-webkit-scrollbar { display: none; }
+
+        .tab {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-size: 13px;
+            color: #888888;
+            cursor: pointer;
+            transition: all 0.2s;
+            border: 1px solid transparent;
+            white-space: nowrap;
+        }
+
+        .tab:hover {
+            color: #ffffff;
+            background-color: #222222;
+        }
+
+        .tab.active {
+            background-color: #1e1e1e;
+            color: #ffffff;
+            border: 1px solid #333333;
+        }
+
+        /* Inline Add File Button in Tab Bar */
+        .add-file-tab-btn {
+            padding: 6px;
+            color: #52525b;
+            cursor: pointer;
+            border-radius: 4px;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .add-file-tab-btn:hover {
+            color: #ffffff;
+            background-color: #27272a;
+        }
+
+        /* Editor Wrapper */
+        #editorContainer {
+            flex: 1;
+            width: 100%;
+            position: relative;
+        }
+
+        .empty-state {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            opacity: 0.2;
+            pointer-events: none;
+            z-index: 10;
+        }
+
+        /* Right Side: Browser Area */
+        .preview-pane {
+            width: 40%;
+            background-color: #161616;
+            display: flex;
+            flex-direction: column;
+            padding: 12px;
+        }
+
+        .browser-chrome {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            padding: 0 8px;
+        }
+
+        .browser-controls, .browser-actions {
+            display: flex;
+            gap: 14px;
+            color: #71717a;
+        }
+
+        .preview-window {
+            flex: 1;
+            background-color: #ffffff;
+            border: 1px solid #262626;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        #previewFrame {
+            width: 100%;
+            height: 100%;
+            border: none;
+            background: white;
+        }
+
+        /* Message Bar (Chat Container) */
+        .chat-wrapper {
+            margin-top: 40px;
+            width: 800px;
+            max-width: 90vw;
+        }
+
+        .chat-container {
+            background-color: #161618;
+            border: 1px solid #262626;
+            border-radius: 18px;
+            padding: 16px 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            transition: border-color 0.2s;
+        }
+
+        .chat-container:focus-within {
+            border-color: #3f3f46;
+        }
+
+        .input-area {
+            width: 100%;
+            background: transparent;
+            border: none;
+            outline: none;
+            color: #ffffff;
+            font-size: 16px;
+            resize: none;
+            height: 24px;
+            font-family: inherit;
+        }
+
+        .input-area::placeholder {
+            color: #52525b;
+        }
+
+        .chat-footer {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .footer-left {
+            display: flex;
+            align-items: center;
+        }
+
+        /* Circular Plus Button */
+        .circle-btn {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            border: 1px solid #27272a;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #a1a1aa;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .circle-btn:hover {
+            background-color: #27272a;
+            color: #ffffff;
+        }
+
+        /* Send Button */
+        .send-btn {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background-color: #27272a;
+            color: #52525b;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .send-btn.active {
+            background-color: #ffffff;
+            color: #000000;
+            box-shadow: 0 0 15px rgba(255, 255, 255, 0.2);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Main Workspace -->
+    <div class="main-container">
+        <!-- Editor Pane -->
+        <div class="editor-pane">
+            <div id="tabBar" class="tab-bar">
+                <!-- Tabs will appear here -->
+                <div class="add-file-tab-btn" id="addFileTabBtn" title="Add new code file">
+                    <i data-lucide="plus" class="w-4 h-4"></i>
+                </div>
+            </div>
+            
+            <div id="editorContainer">
+                <div id="emptyState" class="empty-state">
+                    <i data-lucide="code-2" class="w-16 h-16 mb-4"></i>
+                    <p>No files open</p>
+                </div>
+                <!-- Monaco instance target -->
+                <div id="monacoInstance" style="width:100%; height:100%;"></div>
+            </div>
+        </div>
+
+        <!-- Preview Pane -->
+        <div class="preview-pane">
+            <div class="browser-chrome">
+                <div class="browser-controls">
+                    <i data-lucide="arrow-left" class="w-4 h-4 cursor-pointer hover:text-white"></i>
+                    <i data-lucide="arrow-right" class="w-4 h-4 opacity-20"></i>
+                    <i data-lucide="rotate-cw" id="refreshBtn" class="w-4 h-4 cursor-pointer hover:text-white"></i>
+                </div>
+                <div class="browser-actions">
+                    <i data-lucide="wrench" class="w-4 h-4 cursor-pointer hover:text-white"></i>
+                    <i data-lucide="copy" class="w-4 h-4 cursor-pointer hover:text-white"></i>
+                    <i data-lucide="external-link" class="w-4 h-4 cursor-pointer hover:text-white"></i>
+                </div>
+            </div>
+            <div class="preview-window">
+                <iframe id="previewFrame" title="Preview Area"></iframe>
+            </div>
+        </div>
+    </div>
+
+    <!-- Message Bar Area -->
+    <div class="chat-wrapper">
+        <div class="chat-container">
+            <textarea 
+                id="chatInput"
+                class="input-area" 
+                placeholder="Let's build your idea, start by telling me a little bit about..."
+                rows="1"
+            ></textarea>
+            
+            <div class="chat-footer">
+                <div class="footer-left">
+                    <div class="circle-btn" id="uploadPromptFileBtn" title="Upload files for prompt">
+                        <i data-lucide="plus" class="w-4 h-4"></i>
+                    </div>
+                    <input type="file" id="hiddenFileInput" class="hidden" multiple>
+                </div>
+                <div id="sendBtn" class="send-btn">
+                    <i data-lucide="arrow-up" class="w-5 h-5"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+<script src="script.js">
+</body>
+</html>
